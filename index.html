@@ -64,9 +64,9 @@ button{font:inherit;border:0;cursor:pointer}
 
 <div class="pg" id="p-ord"><div class="card"><h2>Mes Commandes</h2><div id="orders"></div></div></div>
 
-<div class="pg" id="p-inv"><div class="card"><h2>Inviter</h2><p style="font-size:14px">Amis invités dans le jeu : <b id="fr2">3</b></p><button class="b" style="width:100%" onclick="invite()">Inviter un ami (démo)</button></div></div>
+<div class="pg" id="p-inv"><div class="card"><h2>Inviter</h2><p style="font-size:14px">Amis invités dans le jeu : <b id="fr2">3</b></p><button class="b" style="width:100%" onclick="invite()">Inviter un ami</button></div></div>
 
-<div class="pg" id="p-team"><div class="card"><h2>Équipe</h2><p style="font-size:14px">Membres de l’équipe virtuelle : <b id="fr3">3</b></p></div></div>
+<div class="pg" id="p-team"><div class="card"><h2>Équipe</h2><p style="font-size:14px">Membres de l’équipe  : <b id="fr3">3</b></p></div></div>
 
 <div class="pg" id="p-me"><div class="card"><h2>Me</h2>
  <div class="row"><span>Solde</span><b id="bal2"></b></div><div class="row"><span>Bénéfice</span><b id="ben2"></b></div>
@@ -79,14 +79,14 @@ button{font:inherit;border:0;cursor:pointer}
 
 <div class="ov" id="m-dep"><div class="box"><h2>Dépôt </h2><label>Montant (Argent)</label><select id="depAmt"><option>1000</option><option>5000</option><option>10000</option></select><button class="b" style="width:100%" onclick="deposit()">Déposer</button><button class="b alt" style="width:100%;margin-top:8px" onclick="closeM()">Fermer</button></div></div>
 <div class="ov" id="m-code"><div class="box"><h2>Code Cadeau</h2><label>Entrez un code (essayez 05964)</label><input id="codeIn" placeholder="CODE"><button class="b" style="width:100%" onclick="useCode()">Valider</button><button class="b alt" style="width:100%;margin-top:8px" onclick="closeM()">Fermer</button></div></div>
-<div class="ov" id="m-ret"><div class="box"><h2>Portefeuille Virtuel</h2><label>Montant du retrait (Pièces)</label><select id="retAmt"><option>1000</option><option>2000</option><option>5000</option><option>10000</option></select><label>Numéro DEMO</label><input id="retNum" value="07 00 00 00 00" readonly><button class="b" style="width:100%" onclick="withdraw()">Retrait </button><button class="b alt" style="width:100%;margin-top:8px" onclick="closeM()">Fermer</button></div></div>
+<div class="ov" id="m-ret"><div class="box"><h2>Portefeuille </h2><label>Montant du retrait (Pièces)</label><select id="retAmt"><option>1000</option><option>2000</option><option>5000</option><option>10000</option></select><label>Numéro </label><input id="retNum" value="07 00 00 00 00" readonly><button class="b" style="width:100%" onclick="withdraw()">Retrait </button><button class="b alt" style="width:100%;margin-top:8px" onclick="closeM()">Fermer</button></div></div>
 <div class="ov" id="m-msg"><div class="box" style="text-align:center"><h2 id="msgT"></h2><p id="msgB" style="font-size:14px"></p><button class="b" style="width:100%" onclick="closeM()">OK</button></div></div>
 
 <script>
 var P=[{n:1,price:4000,d:1000,tot:60000},{n:2,price:7000,d:1750,tot:105000}];
 var M=[{lv:1,need:3,r:1000},{lv:2,need:10,r:3000},{lv:3,need:30,r:8000}];
 var S={bal:4580,ben:0,day:1,own:[0,0],last:[[],[]],friends:3,rw:0,mdone:[],lastPt:0,code:0,hist:[]};
-function load(){try{var t=localStorage.getItem('km7tycoon');if(t)S=Object.assign(S,JSON.parse(t))}catch(e){}}
+function load(){try{var t=localStorage.getItem('tycoon');if(t)S=Object.assign(S,JSON.parse(t))}catch(e){}}
 function save(){try{localStorage.setItem('km7tycoon',JSON.stringify(S))}catch(e){}}
 function $(i){return document.getElementById(i)}
 function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ')}
@@ -111,14 +111,14 @@ function buy(i){var p=P[i];if(S.own[i]>=4)return;if(S.bal<p.price){msg('Solde in
  S.bal-=p.price;S.own[i]++;S.last[i].push({left:60,c:0});log('Achat Produit #'+p.n+' (−'+fmt(p.price)+')');render()}
 function collect(i,k){var o=S.last[i][k];if(!o||o.c===S.day||o.left<=0)return;o.c=S.day;o.left--;S.bal+=P[i].d;S.ben+=P[i].d;log('Collecte Produit #'+P[i].n+' (+'+fmt(P[i].d)+')');render()}
 function nextDay(){S.day++;render()}
-function pointage(){if(S.lastPt===S.day){msg('Pointage','Déjà pointé aujourd’hui en jeu. Revenez au jour suivant !');return}S.lastPt=S.day;S.bal+=2000;S.ben+=2000;log('Pointage (+2 000)');render();msg('Pointage réussi','+2 000 FCFA')}
-function useCode(){var c=$('codeIn').value.trim().toUpperCase();if(c==='KM7GIFT'&&!S.code){S.code=1;S.bal+=500;log('Code cadeau (+500)');render();msg('Code Cadeau','+500 Pièces Virtuelles !')}else msg('Code Cadeau',c==='05964'?'Code déjà utilisé.':'Code invalide.');$('codeIn').value=''}
-function deposit(){var a=+$('depAmt').value;S.bal+=a;log('Dépôt virtuel (+'+fmt(a)+')');render();msg('Dépôt ','+'+fmt(a)+' Argent ajoutées')}
-function withdraw(){var a=+$('retAmt').value;if(S.bal<a){msg('Solde insuffisant','Votre solde est de '+fmt(S.bal)+' Pièces.');return}S.bal-=a;log('Retrait virtuel (−'+fmt(a)+')');render();msg('Retrait Virtuel DEMO réussi','Fictif, juste pour s’amuser. Nouveau solde : '+fmt(S.bal)+' Pièces.')}
+function pointage(){if(S.lastPt===S.day){msg('Pointage','Déjà pointé aujourd’hui . Revenez demain !');return}S.lastPt=S.day;S.bal+=90;S.ben+=90;log('Pointage (+90)');render();msg('Pointage réussi','+90 FCFA')}
+function useCode(){var c=$('codeIn').value.trim().toUpperCase();if(c==='05964'&&!S.code){S.code=1;S.bal+=500;log('Code cadeau (+500)');render();msg('Code Cadeau','+500 Pièces  !')}else msg('Code Cadeau',c==='05964'?'Code déjà utilisé.':'Code invalide.');$('codeIn').value=''}
+function deposit(){var a=+$('depAmt').value;S.bal+=a;log('Dépôt  (+'+fmt(a)+')');render();msg('Dépôt ','+'+fmt(a)+' Argent ajoutées')}
+function withdraw(){var a=+$('retAmt').value;if(S.bal<a){msg('Solde insuffisant','Votre solde est de '+fmt(S.bal)+' Pièces.');return}S.bal-=a;log('Retrait  (−'+fmt(a)+')');render();msg('Retrait réussi', business en ligne. Nouveau solde : '+fmt(S.bal)+' Pièces.')}
 function invite(){S.friends++;log('Ami invité ;render()}
 function claim(l){var m=M[l-1];if(S.friends<m.need||S.mdone.indexOf(l)>-1)return;S.mdone.push(l);S.bal+=m.r;S.rw+=m.r;log('Mission Lv'+l+' (+'+fmt(m.r)+')');render();msg('Mission Lv'+l,'+'+fmt(m.r)+' Pièces ')}
 $('nav').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;document.querySelectorAll('.nav button').forEach(function(x){x.classList.toggle('on',x===b)});document.querySelectorAll('.pg').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.p)});window.scrollTo(0,0)});
 var nm=['67X***','69X***','65X***','66X***'],na=[5200,18000,30500,12000,7500,4000];
-function notif(){$('notif').textContent='+225 '+nm[Math.floor(Math.random()*4)]+' a retiré '+fmt(na[Math.floor(Math.random()*5)])+' Pièces Virtuelles - DEMO'}
+function notif(){$('notif').textContent='+225 '+nm[Math.floor(Math.random()*4)]+' a retiré '+fmt(na[Math.floor(Math.random()*5)])+' Pièces '}
 load();render();notif();setInterval(notif,4000 minimum);
 </script></body></html>
