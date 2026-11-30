@@ -121,4 +121,29 @@ $('nav').addEventListener('click',function(e){var b=e.target.closest('button');i
 var nm=['67X***','69X***','65X***','66X***'],na=[52000,18000,30500,12000,75000];
 function notif(){$('notif').textContent='+225 , 2 '+nm[Math.floor(Math.random()*4)]+' a retiré '+fmt(na[Math.floor(Math.random()*5)])+' Argent réel 💰- DEMO'}
 load();render();notif();setInterval(notif,5000);
-</script></body></html>
+function ouvrirPaiement(action){
+  document.getElementById('titrePaiement').innerText = action;
+  document.getElementById('fenetrePaiement').style.display = "flex";
+  window.typeAction = action;
+}
+function fermerPaiement(){
+  document.getElementById('fenetrePaiement').style.display = "none";
+}
+function choisirPaiement(methode){
+  let numero = prompt("Entre ton numéro " + methode + " :");
+  if(numero){
+    alert(window.typeAction + " avec " + methode + " pour " + numero + " en cours...");
+    fermerPaiement();
+  }
+}
+</script><div id="fenetrePaiement" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:999; justify-content:center; align-items:center;">
+<div style="background:#111; padding:20px; border-radius:15px; width:90%; max-width:350px; text-align:center; border:2px solid gold;">
+<h2 id="titrePaiement" style="color:gold;">Dépôt</h2>
+<p style="color:white;">Choisis ton mode de paiement :</p>
+<button onclick="choisirPaiement('Orange')" style="width:100%; padding:12px; margin:5px; background:orange; color:black; font-weight:bold; border-radius:10px;">Orange Money</button>
+<button onclick="choisirPaiement('Moov')" style="width:100%; padding:12px; margin:5px; background:blue; color:white; font-weight:bold; border-radius:10px;">Moov Money</button>
+<button onclick="choisirPaiement('MTN')" style="width:100%; padding:12px; margin:5px; background:yellow; color:black; font-weight:bold; border-radius:10px;">MTN MoMo</button>
+<button onclick="choisirPaiement('Wave')" style="width:100%; padding:12px; margin:5px; background:#1dc7ff; color:white; font-weight:bold; border-radius:10px;">Wave</button>
+<button onclick="fermerPaiement()" style="width:100%; padding:10px; margin-top:10px; background:red; color:white; border-radius:10px;">Fermer</button>
+</div>
+</div></body></html>
